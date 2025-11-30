@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <title>단어 시험지 PDF 생성기</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f5f5f7;
+            margin: 0;
+            padding: 40px 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 24px 28px;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+        }
+        h1 {
+            margin-top: 0;
+            font-size: 1.6rem;
+            text-align: center;
+        }
+        p.desc {
+            text-align: center;
+            color: #555;
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+        input[type="text"] {
+            width: 200px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 0.95rem;
+        }
+        textarea {
+            width: 100%;
+            min-height: 250px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            resize: vertical;
+            font-family: "SF Mono", Menlo, Consolas, monospace;
+        }
+        .field {
+            margin-bottom: 18px;
+        }
+        .flex-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .hint {
+            font-size: 0.8rem;
+            color: #777;
+        }
+        .error {
+            background: #ffe8e8;
+            border: 1px solid #ffb3b3;
+            color: #b00020;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.87rem;
+        }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        button {
+            flex: 1;
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: #007aff;
+            color: white;
+            transition: transform 0.05s ease-out, box-shadow 0.1s ease-out, opacity 0.2s;
+            box-shadow: 0 8px 18px rgba(0,122,255,0.3);
+        }
+        button.secondary {
+            background: #34c759;
+            box-shadow: 0 8px 18px rgba(52,199,89,0.3);
+        }
+        button:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+        }
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .footer {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.78rem;
+            color: #999;
+        }
+        code.inline {
+            background: #f1f1f4;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>단어 시험지 PDF 생성기</h1>
+    <p class="desc">
+        <code class="inline">영어 : 뜻, 영어 : 뜻, ...</code> 형식의 단어 세트를 붙여넣으면<br />
+        <strong>시험지 PDF</strong> 또는 <strong>정답 PDF</strong>를 바로 다운로드할 수 있습니다.
+    </p>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post">
+        <div class="field">
+            <label for="day_name">Day 이름</label>
+            <div class="flex-row">
+                <input
+                    type="text"
+                    id="day_name"
+                    name="day_name"
+                    placeholder="예: day29"
+                    value="{{ day_name or '' }}"
+                    required
+                />
+                <span class="hint">PDF 파일 이름에 사용됩니다. (예: day29_test.pdf)</span>
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="raw_text">단어 세트</label>
+            <textarea
+                id="raw_text"
+                name="raw_text"
+                placeholder="예시:
+affliction : 고통,고통의 원인,질병, adversity : 불만,불평,역경,재난, mishap : 재난,사고,불상사, ..."
+                required
+            >{{ raw_text or '' }}</textarea>
+            <div class="hint">
+                형식 예시: <code class="inline">affliction : 고통,고통의 원인,질병, adversity : 불만,불평,역경,재난, ...</code><br />
+                영어단어 뒤에 콜론(<code class="inline">:</code>)이 있고, 그 뒤에 뜻이 오면 됩니다.
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button type="submit" name="action" value="test">
+                시험지 PDF 다운로드
+            </button>
+            <button type="submit" name="action" value="answer" class="secondary">
+                정답 PDF 다운로드
+            </button>
+        </div>
+    </form>
+
+    <div class="footer">
+        같은 Day/단어 세트로 두 버튼을 눌러도 문제 번호 순서는 항상 동일합니다.
+    </div>
+</div>
+</body>
+</html>
